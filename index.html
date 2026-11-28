@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Poy AI — Akıllı Yapay Zeka Asistanı</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              500: '#6366f1',
+              600: '#4f46e5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .prose pre { background: #0f172a; padding: 1rem; border-radius: 0.75rem; overflow-x: auto; margin: 0.75rem 0; }
+    .prose code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.875rem; }
+    .prose p { margin-bottom: 0.65rem; }
+    .prose p:last-child { margin-bottom: 0; }
+    .prose ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.65rem; }
+    .prose ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 0.65rem; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 h-screen flex overflow-hidden transition-colors duration-200">
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between p-4 hidden md:flex">
+    <div>
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold text-lg shadow">
+            P
+          </div>
+          <div>
+            <h1 class="font-bold text-lg leading-tight">Poy AI</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Kişisel Yapay Zeka</p>
+          </div>
+        </div>
+        <button id="themeToggle" title="Tema Değiştir" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400">
+          🌓
+        </button>
+      </div>
+
+      <button id="newChatBtn" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm flex items-center justify-center gap-2 transition shadow-sm mb-6">
+        <span>+</span> Yeni Sohbet
+      </button>
+
+      <div class="mb-4">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2 px-2">Hızlı Başlangıç</p>
+        <div class="space-y-1.5 text-sm">
+          <button class="quick-prompt w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 truncate">
+            🚀 Bana yaratıcı bir proje fikri ver
+          </button>
+          <button class="quick-prompt w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 truncate">
+            💻 Python ile basit bir hesap makinesi yaz
+          </button>
+          <button class="quick-prompt w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 truncate">
+            🧠 Kuantum bilgisayarları kısaca anlat
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2 px-2">Sohbet Geçmişi</p>
+        <div id="historyList" class="space-y-1 max-h-60 overflow-y-auto text-sm"></div>
+      </div>
+    </div>
+
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-400 text-center">
+      Poy AI • Güvenli Sunucu Altyapısı
+    </div>
+  </aside>
+
+  <!-- Main Chat Area -->
+  <main class="flex-1 flex flex-col h-full relative">
+    <!-- Mobile Header -->
+    <header class="md:hidden flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold">P</div>
+        <span class="font-bold">Poy AI</span>
+      </div>
+      <div class="flex gap-2">
+        <button id="mobileNewChat" class="px-3 py-1.5 text-xs bg-indigo-600 text-white rounded-lg">+ Yeni</button>
+        <button id="mobileThemeToggle" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">🌓</button>
+      </div>
+    </header>
+
+    <!-- Messages Container -->
+    <div id="chatContainer" class="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 max-w-4xl w-full mx-auto">
+      <div id="welcomeScreen" class="h-full flex flex-col items-center justify-center text-center py-12">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold text-3xl shadow-lg mb-4">
+          P
+        </div>
+        <h2 class="text-2xl font-bold mb-2">Merhaba, ben Poy!</h2>
+        <p class="text-slate-500 dark:text-slate-400 max-w-md text-sm">
+          Sorularını yanıtlamak, kod yazmak veya yeni fikirler üretmek için hazırım. Aşağıya mesajını yazarak başlayabilirsin.
+        </p>
+      </div>
+    </div>
+
+    <!-- Input Box -->
+    <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur">
+      <form id="chatForm" class="max-w-4xl mx-auto flex gap-3 items-end">
+        <textarea
+          id="userInput"
+          rows="1"
+          placeholder="Poy'a bir şey sor..."
+          class="flex-1 resize-none rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 max-h-40"
+        ></textarea>
+        <button
+          type="submit"
+          id="sendBtn"
+          class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-medium text-sm transition shadow-sm"
+        >
+          Gönder
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const chatContainer = document.getElementById('chatContainer');
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const historyList = document.getElementById('historyList');
+
+    let sessions = JSON.parse(localStorage.getItem('poy_sessions') || '[]');
+    let currentSessionId = null;
+    let messages = [];
+
+    // Theme toggle
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+    document.getElementById('mobileThemeToggle').addEventListener('click', toggleTheme);
+
+    // Auto-resize textarea
+    userInput.addEventListener('input', () => {
+      userInput.style.height = 'auto';
+      userInput.style.height = userInput.scrollHeight + 'px';
+    });
+
+    userInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        chatForm.dispatchEvent(new Event('submit'));
+      }
+    });
+
+    function renderHistory() {
+      historyList.innerHTML = '';
+      sessions.forEach(session => {
+        const btn = document.createElement('button');
+        btn.className = `w-full text-left px-3 py-2 rounded-lg truncate transition ${
+          session.id === currentSessionId
+            ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-medium'
+            : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'
+        }`;
+        btn.textContent = session.title || 'Yeni Sohbet';
+        btn.onclick = () => loadSession(session.id);
+        historyList.appendChild(btn);
+      });
+    }
+
+    function saveCurrentSession() {
+      if (messages.length === 0) return;
+      if (!currentSessionId) {
+        currentSessionId = Date.now().toString();
+        sessions.unshift({
+          id: currentSessionId,
+          title: messages[0].text.slice(0, 32),
+          messages: [...messages]
+        });
+      } else {
+        const idx = sessions.findIndex(s => s.id === currentSessionId);
+        if (idx !== -1) sessions[idx].messages = [...messages];
+      }
+      localStorage.setItem('poy_sessions', JSON.stringify(sessions));
+      renderHistory();
+    }
+
+    function loadSession(id) {
+      const session = sessions.find(s => s.id === id);
+      if (!session) return;
+      currentSessionId = session.id;
+      messages = [...session.messages];
+      chatContainer.innerHTML = '';
+      messages.forEach(m => appendMessage(m.role, m.text, false));
+      renderHistory();
+    }
+
+    function startNewChat() {
+      currentSessionId = null;
+      messages = [];
+      chatContainer.innerHTML = '';
+      chatContainer.appendChild(welcomeScreen);
+      welcomeScreen.style.display = 'flex';
+      renderHistory();
+    }
+
+    document.getElementById('newChatBtn').addEventListener('click', startNewChat);
+    document.getElementById('mobileNewChat').addEventListener('click', startNewChat);
+
+    document.querySelectorAll('.quick-prompt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        userInput.value = btn.textContent.replace(/^[^a-zA-ZçğıöşüÇĞİÖŞÜ]+/, '').trim();
+        chatForm.dispatchEvent(new Event('submit'));
+      });
+    });
+
+    function appendMessage(role, text, animate = true) {
+      if (welcomeScreen) welcomeScreen.style.display = 'none';
+
+      const wrapper = document.createElement('div');
+      wrapper.className = `flex gap-3 ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+
+      const bubble = document.createElement('div');
+      if (role === 'user') {
+        bubble.className = 'bg-indigo-600 text-white px-4 py-3 rounded-2xl rounded-br-sm max-w-[80%] text-sm whitespace-pre-wrap shadow-sm';
+        bubble.textContent = text;
+      } else {
+        bubble.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-5 py-4 rounded-2xl rounded-bl-sm max-w-[85%] text-sm prose dark:prose-invert shadow-sm';
+        bubble.innerHTML = marked.parse(text);
+        bubble.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+      }
+
+      wrapper.appendChild(bubble);
+      chatContainer.appendChild(wrapper);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+      return bubble;
+    }
+
+    chatForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      userInput.value = '';
+      userInput.style.height = 'auto';
+      sendBtn.disabled = true;
+
+      messages.push({ role: 'user', text });
+      appendMessage('user', text);
+      saveCurrentSession();
+
+      const loadingBubble = appendMessage('model', '_Poy düşünüyor..._');
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Sunucu hatası oluştu.');
+
+        const reply = data.reply;
+        loadingBubble.innerHTML = marked.parse(reply);
+        loadingBubble.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+        messages.push({ role: 'model', text: reply });
+        saveCurrentSession();
+      } catch (err) {
+        loadingBubble.innerHTML = `<span class="text-red-500">Hata: ${err.message}</span>`;
+      } finally {
+        sendBtn.disabled = false;
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+      }
+    });
+
+    renderHistory();
+  </script>
+</body>
+</html>
